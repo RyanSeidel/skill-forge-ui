@@ -6,10 +6,12 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app_info.dart';
 import '../services/audio_service.dart';
-import '../theme.dart';
-import '../widgets/cyber_background.dart';
+import '../themes/game_theme.dart';
+import '../themes/themes.dart';
 import '../widgets/glitch_text.dart';
+import '../widgets/themed_backdrop.dart';
 import '../widgets/transitions.dart';
 import 'main_menu_screen.dart';
 
@@ -56,39 +58,34 @@ class _LoadingScreenState extends State<LoadingScreen>
   }
 
   Future<void> _boot() async {
-    final steps = <(String, Future<void> Function())>[
-      ('INITIALIZING SECURE KERNEL', () async {}),
-      ('LOADING AUDIO ENGINE', AudioService.instance.init),
-      (
-        'LOADING TYPEFACES',
-        () => GoogleFonts.pendingFonts([
-              GoogleFonts.orbitron(),
-              GoogleFonts.shareTechMono(),
-              GoogleFonts.rajdhani(),
-            ])
-      ),
-      ('INDEXING EXAM OBJECTIVES', () async {}),
-      ('CALIBRATING FIREWALL', () async {}),
-      ('ESTABLISHING SECURE CHANNEL', () async {}),
+    final labels = ThemeController.current.value.bootLines;
+    final tasks = <Future<void> Function()>[
+      () async {},
+      AudioService.instance.init,
+      () => GoogleFonts.pendingFonts(
+          [for (final theme in GameThemes.all) ...theme.fonts]),
+      () async {},
+      () async {},
+      () async {},
     ];
 
-    for (var i = 0; i < steps.length; i++) {
+    for (var i = 0; i < tasks.length; i++) {
       if (!mounted) return;
-      setState(() => _lines.add(_BootLine(steps[i].$1)));
+      setState(() => _lines.add(_BootLine(labels[i])));
       AudioService.instance.playSfx(Sfx.blip);
       try {
         await Future.wait<void>([
-          steps[i].$2().timeout(const Duration(seconds: 5)),
+          tasks[i]().timeout(const Duration(seconds: 6)),
           Future<void>.delayed(
               Duration(milliseconds: 280 + _rand.nextInt(320))),
         ]);
       } catch (e) {
-        debugPrint('Boot step "${steps[i].$1}" failed: $e');
+        debugPrint('Boot step "${labels[i]}" failed: $e');
       }
       if (!mounted) return;
       setState(() {
         _lines.last.done = true;
-        _progress = (i + 1) / steps.length;
+        _progress = (i + 1) / tasks.length;
       });
     }
     await Future<void>.delayed(const Duration(milliseconds: 500));
@@ -99,7 +96,7 @@ class _LoadingScreenState extends State<LoadingScreen>
     if (!_ready || _starting) return;
     _starting = true;
     AudioService.instance.playSfx(Sfx.start);
-    unawaited(AudioService.instance.playMusic('menu'));
+    unawaited(AudioService.instance.playMusic(context.gt.musicTrack));
     _shake.forward(from: 0);
     _flash.forward(from: 0);
     await Future<void>.delayed(const Duration(milliseconds: 650));
@@ -110,6 +107,7 @@ class _LoadingScreenState extends State<LoadingScreen>
 
   @override
   Widget build(BuildContext context) {
+    final t = context.gt;
     return Scaffold(
       body: Focus(
         autofocus: true,
@@ -128,8 +126,9 @@ class _LoadingScreenState extends State<LoadingScreen>
             builder: (context, child) {
               final s = _shake.value;
               final amp = _shake.isAnimating ? (1 - s) * 14 : 0.0;
-              final flash =
-                  _flash.isAnimating ? Curves.easeOut.transform(1 - _flash.value) : 0.0;
+              final flash = _flash.isAnimating
+                  ? Curves.easeOut.transform(1 - _flash.value)
+                  : 0.0;
               return Stack(
                 fit: StackFit.expand,
                 children: [
@@ -140,7 +139,8 @@ class _LoadingScreenState extends State<LoadingScreen>
                   IgnorePointer(
                     child: Opacity(
                       opacity: flash,
-                      child: const ColoredBox(color: Color(0xFFE8FEFF)),
+                      child: ColoredBox(
+                          color: Color.lerp(t.primary, Colors.white, 0.85)!),
                     ),
                   ),
                 ],
@@ -149,7 +149,7 @@ class _LoadingScreenState extends State<LoadingScreen>
             child: Stack(
               fit: StackFit.expand,
               children: [
-                CyberBackground(intensity: _ready ? 1 : 0.45),
+                ThemedBackground(dim: _ready ? 0 : 0.6),
                 SafeArea(
                   child: Center(
                     child: FittedBox(
@@ -166,13 +166,13 @@ class _LoadingScreenState extends State<LoadingScreen>
                               child: child,
                             ),
                           ),
-                          child: _ready ? _titleCard() : _terminal(),
+                          child: _ready ? _titleCard(t) : _terminal(t),
                         ),
                       ),
                     ),
                   ),
                 ),
-                const CrtOverlay(),
+                const ThemedOverlay(),
               ],
             ),
           ),
@@ -181,67 +181,62 @@ class _LoadingScreenState extends State<LoadingScreen>
     );
   }
 
-  Widget _terminal() {
+  Widget _terminal(GameTheme t) {
     return Container(
       key: const ValueKey('terminal'),
       width: 620,
       padding: const EdgeInsets.all(28),
       decoration: ShapeDecoration(
-        color: AppColors.panel,
-        shape: BeveledRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: AppColors.cyan.withValues(alpha: 0.5)),
-        ),
-        shadows: [
-          BoxShadow(
-              color: AppColors.cyan.withValues(alpha: 0.18), blurRadius: 40),
-        ],
+        color: t.panel,
+        shape: t.buttonShape(
+            BorderSide(color: t.primary.withValues(alpha: 0.6), width: t.buttonBorder)),
+        shadows: t.buttonGlow
+            ? [BoxShadow(color: t.primary.withValues(alpha: 0.18), blurRadius: 40)]
+            : [BoxShadow(color: Colors.black.withValues(alpha: 0.5), offset: const Offset(0, 8))],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('SYSTEM BOOT // ${AppInfo.version}',
-              style: monoFont(size: 13, color: AppColors.magenta)),
+          Text(t.bootHeader, style: t.mono(size: 13, color: t.secondary)),
           const SizedBox(height: 16),
           SizedBox(
             height: 6 * 26.0,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [for (final l in _lines) _bootLine(l)],
+              children: [for (final l in _lines) _bootLine(t, l)],
             ),
           ),
           const SizedBox(height: 20),
-          _progressBar(),
+          _progressBar(t),
         ],
       ),
     );
   }
 
-  Widget _bootLine(_BootLine line) {
+  Widget _bootLine(GameTheme t, _BootLine line) {
     return SizedBox(
       height: 26,
       child: Row(
         children: [
-          Text('> ', style: monoFont(size: 15)),
+          Text('> ', style: t.mono(size: 15)),
           Expanded(
             child: TweenAnimationBuilder<int>(
               tween: IntTween(begin: 0, end: line.text.length),
               duration: Duration(milliseconds: line.text.length * 22),
               builder: (context, n, _) => Text(
                 line.text.substring(0, n) + (n < line.text.length ? '█' : ''),
-                style: monoFont(size: 15, color: AppColors.text),
+                style: t.mono(size: 15, color: t.text),
               ),
             ),
           ),
           line.done
               ? Text('[  OK  ]',
-                      style: monoFont(size: 15, color: AppColors.green)
-                          .copyWith(shadows: neonGlow(AppColors.green, strength: 0.6)))
+                      style: t.mono(size: 15, color: t.good)
+                          .copyWith(shadows: t.glow(t.good, strength: 0.5)))
                   .animate()
                   .fadeIn(duration: 150.ms)
-              : Text('[ .... ]',
-                      style: monoFont(size: 15, color: AppColors.yellow))
+              : Text('[ .... ]', style: t.mono(size: 15, color: t.warn))
                   .animate(onPlay: (c) => c.repeat(reverse: true))
                   .fade(begin: 0.3, duration: 300.ms),
         ],
@@ -249,7 +244,7 @@ class _LoadingScreenState extends State<LoadingScreen>
     );
   }
 
-  Widget _progressBar() {
+  Widget _progressBar(GameTheme t) {
     return TweenAnimationBuilder<double>(
       tween: Tween(end: _progress),
       duration: const Duration(milliseconds: 450),
@@ -259,9 +254,9 @@ class _LoadingScreenState extends State<LoadingScreen>
         children: [
           Row(
             children: [
-              Text('LOADING', style: monoFont(size: 13)),
+              Text('LOADING', style: t.mono(size: 13)),
               const Spacer(),
-              Text('${(v * 100).round()}%', style: monoFont(size: 13)),
+              Text('${(v * 100).round()}%', style: t.mono(size: 13)),
             ],
           ),
           const SizedBox(height: 8),
@@ -269,7 +264,7 @@ class _LoadingScreenState extends State<LoadingScreen>
             height: 14,
             padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(
-              border: Border.all(color: AppColors.cyan.withValues(alpha: 0.6)),
+              border: Border.all(color: t.primary.withValues(alpha: 0.6)),
             ),
             child: Align(
               alignment: Alignment.centerLeft,
@@ -277,13 +272,10 @@ class _LoadingScreenState extends State<LoadingScreen>
                 widthFactor: v.clamp(0.0, 1.0),
                 child: Container(
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                        colors: [AppColors.cyan, AppColors.magenta]),
-                    boxShadow: [
-                      BoxShadow(
-                          color: AppColors.cyan.withValues(alpha: 0.7),
-                          blurRadius: 12),
-                    ],
+                    gradient: LinearGradient(colors: [t.primary, t.secondary]),
+                    boxShadow: t.buttonGlow
+                        ? [BoxShadow(color: t.primary.withValues(alpha: 0.7), blurRadius: 12)]
+                        : null,
                   ),
                 )
                     .animate(onPlay: (c) => c.repeat())
@@ -296,23 +288,23 @@ class _LoadingScreenState extends State<LoadingScreen>
     );
   }
 
-  Widget _titleCard() {
+  Widget _titleCard(GameTheme t) {
     return Column(
       key: const ValueKey('title'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        GlitchText(AppInfo.title, style: displayFont(size: 72, spacing: 10)),
+        GlitchText(AppInfo.title, style: t.display(size: 72, spacing: 10)),
         const SizedBox(height: 10),
         Text(
           AppInfo.subtitle,
-          style: monoFont(size: 20, color: AppColors.magenta)
-              .copyWith(letterSpacing: 8, shadows: neonGlow(AppColors.magenta)),
+          style: t.mono(size: 20, color: t.subtitleColor).copyWith(
+              letterSpacing: 8, shadows: t.glow(t.subtitleColor)),
         ).animate().fadeIn(delay: 300.ms, duration: 500.ms),
         const SizedBox(height: 70),
         Text(
-          'PRESS ANY KEY TO START',
-          style: displayFont(size: 18, spacing: 6, color: AppColors.text)
-              .copyWith(shadows: neonGlow(AppColors.cyan, strength: 0.7)),
+          t.startPrompt,
+          style: t.display(size: 18, spacing: 6, color: t.text)
+              .copyWith(shadows: t.glow(t.primary, strength: 0.7)),
         )
             .animate(delay: 700.ms, onPlay: (c) => c.repeat(reverse: true))
             .fade(begin: 0.15, end: 1, duration: 800.ms),

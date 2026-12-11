@@ -3,17 +3,16 @@ import 'dart:math';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme.dart';
+import '../themes/game_theme.dart';
 
-/// Neon text with constant chromatic aberration and random glitch bursts
-/// (RGB split jumps + horizontally sliced bands).
+/// Title text styled by the theme.
+/// Glitch themes: RGB split + random sliced glitch bursts.
+/// Calm themes (forest): a gentle float with a hard pixel shadow.
 class GlitchText extends StatefulWidget {
-  const GlitchText(this.text,
-      {super.key, required this.style, this.glowColor = AppColors.cyan});
+  const GlitchText(this.text, {super.key, required this.style});
 
   final String text;
   final TextStyle style;
-  final Color glowColor;
 
   @override
   State<GlitchText> createState() => _GlitchTextState();
@@ -25,9 +24,13 @@ class _Slice {
 }
 
 class _GlitchTextState extends State<GlitchText>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   final _rand = Random();
   late final Ticker _ticker;
+  late final AnimationController _bob = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2600))
+    ..repeat(reverse: true);
+  bool _enabled = true;
   double _nextGlitch = 1.0;
   double _glitchEnd = 0;
   double _lastJitter = 0;
@@ -41,6 +44,7 @@ class _GlitchTextState extends State<GlitchText>
   }
 
   void _tick(Duration elapsed) {
+    if (!_enabled) return;
     final t = elapsed.inMicroseconds / 1e6;
     if (t >= _nextGlitch) {
       _glitchEnd = t + 0.12 + _rand.nextDouble() * 0.25;
@@ -68,15 +72,31 @@ class _GlitchTextState extends State<GlitchText>
   @override
   void dispose() {
     _ticker.dispose();
+    _bob.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.gt;
+    _enabled = t.glitch;
     final main = Text(
       widget.text,
-      style: widget.style.copyWith(shadows: neonGlow(widget.glowColor)),
+      style: widget.style.copyWith(shadows: t.glow(t.primary)),
     );
+
+    if (!t.glitch) {
+      return AnimatedBuilder(
+        animation: _bob,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(
+              0, (-4 + 8 * Curves.easeInOut.transform(_bob.value)).roundToDouble()),
+          child: child,
+        ),
+        child: main,
+      );
+    }
+
     Widget tinted(Color c, double dx) => Transform.translate(
           offset: Offset(dx, 0),
           child: Text(widget.text,
@@ -86,8 +106,8 @@ class _GlitchTextState extends State<GlitchText>
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        tinted(AppColors.cyan, -_split),
-        tinted(AppColors.magenta, _split),
+        tinted(t.primary, -_split),
+        tinted(t.secondary, _split),
         main,
         for (final s in _slices)
           ClipRect(

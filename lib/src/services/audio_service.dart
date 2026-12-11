@@ -15,9 +15,12 @@ class AudioService {
   AudioService._();
   static final AudioService instance = AudioService._();
 
-  /// Music tracks by name. Drop your own files in assets/audio/ and update these.
+  /// Music tracks by name (one per theme). Drop your own files in
+  /// assets/audio/ and update these.
   static const Map<String, String> musicTracks = {
-    'menu': 'audio/menu_theme.wav',
+    'neon': 'audio/menu_theme.wav',
+    'terminal': 'audio/terminal_theme.wav',
+    'forest': 'audio/forest_theme.wav',
   };
 
   static const Map<Sfx, String> _sfxFiles = {
@@ -67,13 +70,19 @@ class AudioService {
     }
   }
 
-  /// Start a music track, fading it in. Does nothing if it's already playing.
+  /// Start a music track, fading it in. If another track is playing it fades
+  /// out first. Does nothing if this track is already playing.
   Future<void> playMusic(String track,
       {Duration fade = const Duration(milliseconds: 1500)}) async {
     final m = _music;
     final path = musicTracks[track];
     if (m == null || path == null) return;
     if (_currentTrack == track && m.state == PlayerState.playing) return;
+    if (_currentTrack != null && m.state == PlayerState.playing) {
+      _currentTrack = track;
+      await stopMusic(fade: const Duration(milliseconds: 450));
+      if (_currentTrack != null && _currentTrack != track) return;
+    }
     _currentTrack = track;
     try {
       await m.stop();

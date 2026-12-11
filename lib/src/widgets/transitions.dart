@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../themes/game_theme.dart';
+
 /// Page transition: fade in while zooming from slightly large to normal,
-/// with a brief bright flash at the start.
+/// with a brief flash tinted by the theme.
 class GlitchRoute<T> extends PageRouteBuilder<T> {
   GlitchRoute(Widget page)
       : super(
@@ -15,6 +17,8 @@ class GlitchRoute<T> extends PageRouteBuilder<T> {
               TweenSequenceItem(tween: Tween(begin: 0, end: 0.35), weight: 1),
               TweenSequenceItem(tween: Tween(begin: 0.35, end: 0), weight: 4),
             ]).animate(animation);
+            final flashColor =
+                Color.lerp(context.gt.primary, Colors.white, 0.7)!;
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -28,7 +32,7 @@ class GlitchRoute<T> extends PageRouteBuilder<T> {
                 IgnorePointer(
                   child: FadeTransition(
                     opacity: flash,
-                    child: const ColoredBox(color: Color(0xFFBFFBFF)),
+                    child: ColoredBox(color: flashColor),
                   ),
                 ),
               ],
