@@ -7,15 +7,18 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_info.dart';
+import '../breach/breach_store.dart';
+import '../breach/room_bank.dart';
 import '../quiz/progress_store.dart';
 import '../quiz/question_bank.dart';
 import '../services/audio_service.dart';
 import '../themes/game_theme.dart';
 import '../themes/themes.dart';
+import '../widgets/code_block.dart';
 import '../widgets/glitch_text.dart';
 import '../widgets/themed_backdrop.dart';
 import '../widgets/transitions.dart';
-import 'main_menu_screen.dart';
+import 'hub_screen.dart';
 
 class _BootLine {
   _BootLine(this.text);
@@ -65,9 +68,13 @@ class _LoadingScreenState extends State<LoadingScreen>
       () async {},
       AudioService.instance.init,
       () => GoogleFonts.pendingFonts(
-          [for (final theme in GameThemes.all) ...theme.fonts]),
+          [for (final theme in GameThemes.all) ...theme.fonts, CodeBlock.style(14, Colors.white)]),
       QuestionBank.instance.load,
-      ProgressStore.instance.load,
+      () async {
+        await ProgressStore.instance.load();
+        await RoomBank.instance.load();
+        await BreachStore.instance.load();
+      },
       () async {},
     ];
 
@@ -104,7 +111,7 @@ class _LoadingScreenState extends State<LoadingScreen>
     await Future<void>.delayed(const Duration(milliseconds: 650));
     if (!mounted) return;
     Navigator.of(context)
-        .pushReplacement(GlitchRoute<void>(const MainMenuScreen()));
+        .pushReplacement(GlitchRoute<void>(const HubScreen()));
   }
 
   @override

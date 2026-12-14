@@ -202,6 +202,7 @@ class ChoiceTile extends StatefulWidget {
     this.state = ChoiceState.normal,
     this.onTap,
     this.note,
+    this.dense = false,
   });
 
   final int index;
@@ -211,6 +212,9 @@ class ChoiceTile extends StatefulWidget {
 
   /// Small label on the right, e.g. "YOUR ANSWER".
   final String? note;
+
+  /// Tighter padding and text, so 6 choices fit under a long question.
+  final bool dense;
 
   @override
   State<ChoiceTile> createState() => _ChoiceTileState();
@@ -248,7 +252,7 @@ class _ChoiceTileState extends State<ChoiceTile> {
 
     final tile = AnimatedContainer(
       duration: const Duration(milliseconds: 160),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: 14, vertical: widget.dense ? 7 : 12),
       decoration: ShapeDecoration(
         color: fill,
         shape: t.buttonShape(BorderSide(
@@ -278,7 +282,7 @@ class _ChoiceTileState extends State<ChoiceTile> {
                         size: 15, spacing: 0, color: invert ? accent : (strong ? t.bg : accent))),
           ),
           const SizedBox(width: 16),
-          Expanded(child: Text(widget.text, style: t.body(size: 18, color: fg))),
+          Expanded(child: Text(widget.text, style: t.body(size: widget.dense ? 17 : 18, color: fg))),
           if (widget.note != null) ...[
             const SizedBox(width: 12),
             Text(widget.note!, style: t.mono(size: 13, color: invert ? t.bg : accent)),
