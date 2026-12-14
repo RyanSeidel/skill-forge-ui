@@ -32,6 +32,7 @@ class GameTheme {
     required this.textDim,
     required this.good,
     required this.warn,
+    this.miss = const Color(0xFFFF4D6A),
     required this.subtitleColor,
     required this.displayFamily,
     required this.monoFamily,
@@ -65,6 +66,9 @@ class GameTheme {
 
   // Colors
   final Color bg, panel, primary, secondary, text, textDim, good, warn;
+
+  /// Missed answers and "focus here" areas.
+  final Color miss;
   final Color subtitleColor;
 
   // Fonts (Google Fonts family names)
@@ -113,6 +117,16 @@ class GameTheme {
         monoFamily,
         fontSize: size * monoScale,
         color: color ?? primary,
+      );
+
+  /// Readable paragraph text (questions, explanations).
+  TextStyle body({double size = 18, Color? color, FontWeight? weight, double? height}) =>
+      GoogleFonts.getFont(
+        bodyFamily,
+        fontSize: size,
+        color: color ?? text,
+        fontWeight: weight ?? FontWeight.w500,
+        height: height ?? 1.4,
       );
 
   List<Shadow> glow(Color c, {double strength = 1}) => shadowFor(c, strength);

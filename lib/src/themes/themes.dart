@@ -68,6 +68,7 @@ class GameThemes {
     textDim: const Color(0xFF4F9A62),
     good: const Color(0xFF33FF66),
     warn: const Color(0xFFE6FF5C),
+    miss: const Color(0xFFFF6B4A),
     subtitleColor: const Color(0xFF33FF66),
     displayFamily: 'VT323',
     monoFamily: 'VT323',
@@ -96,7 +97,7 @@ class GameThemes {
     ),
     musicTrack: 'terminal',
     musicName: 'Root Access',
-    bootHeader: 'root@secplus:~# ./boot.sh',
+    bootHeader: 'root@skillforge:~# ./boot.sh',
     bootLines: const [
       'MOUNTING ENCRYPTED VOLUME',
       'LOADING AUDIO DRIVERS',
@@ -121,10 +122,13 @@ class GameThemes {
     textDim: const Color(0xFFD9C9A8),
     good: const Color(0xFF8FD14F),
     warn: const Color(0xFFFFD34E),
+    miss: const Color(0xFFFF6A4D),
     subtitleColor: const Color(0xFFFFF3B0),
     displayFamily: 'Pixelify Sans',
     monoFamily: 'VT323',
-    bodyFamily: 'Pixelify Sans',
+    // Plain rounded font for questions and explanations; pixel font stays
+    // on titles and buttons.
+    bodyFamily: 'Nunito',
     displayWeight: FontWeight.w700,
     monoScale: 1.3,
     glitch: false,

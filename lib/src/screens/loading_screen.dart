@@ -7,6 +7,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_info.dart';
+import '../quiz/progress_store.dart';
+import '../quiz/question_bank.dart';
 import '../services/audio_service.dart';
 import '../themes/game_theme.dart';
 import '../themes/themes.dart';
@@ -64,8 +66,8 @@ class _LoadingScreenState extends State<LoadingScreen>
       AudioService.instance.init,
       () => GoogleFonts.pendingFonts(
           [for (final theme in GameThemes.all) ...theme.fonts]),
-      () async {},
-      () async {},
+      QuestionBank.instance.load,
+      ProgressStore.instance.load,
       () async {},
     ];
 

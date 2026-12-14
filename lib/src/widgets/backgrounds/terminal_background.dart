@@ -176,7 +176,7 @@ class _TerminalPainter extends CustomPainter {
           -1,
           () => TextPainter(
             text: TextSpan(
-                text: 'root@secplus: ~/ops',
+                text: 'root@skillforge: ~/ops',
                 style: _logStyle(r'$').copyWith(fontSize: 12)),
             textDirection: TextDirection.ltr,
           )..layout(),

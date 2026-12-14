@@ -96,13 +96,19 @@ class _GameButtonState extends State<GameButton> {
               size: 20, color: active ? fg : c.withValues(alpha: 0.85)),
           const SizedBox(width: 14),
         ],
-        Text(
-          widget.label,
-          style: t.display(
-            size: 17,
-            spacing: t.buttonSpacing,
-            color: fg,
-            shadows: active && !inverted ? t.glow(c, strength: 0.8) : null,
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              widget.label,
+              maxLines: 1,
+              style: t.display(
+                size: 17,
+                spacing: t.buttonSpacing,
+                color: fg,
+                shadows: active && !inverted ? t.glow(c, strength: 0.8) : null,
+              ),
+            ),
           ),
         ),
       ],
