@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../app_info.dart';
 import '../services/audio_service.dart';
 import '../widgets/backgrounds/forest_background.dart';
 import '../widgets/backgrounds/neon_background.dart';
@@ -43,7 +42,7 @@ class GameThemes {
     overlay: () => const ScanlineOverlay(),
     musicTrack: 'neon',
     musicName: 'Neon Drive',
-    bootHeader: 'SYSTEM BOOT // ${AppInfo.version}',
+    bootHeader: 'SYSTEM BOOT // {version}',
     bootLines: const [
       'INITIALIZING SECURE KERNEL',
       'LOADING AUDIO ENGINE',

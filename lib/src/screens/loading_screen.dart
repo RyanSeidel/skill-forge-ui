@@ -6,19 +6,13 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../app_info.dart';
-import '../breach/breach_store.dart';
-import '../breach/room_bank.dart';
-import '../quiz/progress_store.dart';
-import '../quiz/question_bank.dart';
+import '../brand.dart';
 import '../services/audio_service.dart';
 import '../themes/game_theme.dart';
 import '../themes/themes.dart';
-import '../widgets/code_block.dart';
 import '../widgets/glitch_text.dart';
 import '../widgets/themed_backdrop.dart';
 import '../widgets/transitions.dart';
-import 'hub_screen.dart';
 
 class _BootLine {
   _BootLine(this.text);
@@ -29,8 +23,33 @@ class _BootLine {
 /// Boot-sequence loading screen. Loads audio and fonts while showing a
 /// terminal log and progress bar, then waits for "press any key".
 /// (The key press also unlocks audio in browsers, which block autoplay.)
+///
+/// Each game passes in what it needs to load and the screen to open after.
 class LoadingScreen extends StatefulWidget {
-  const LoadingScreen({super.key});
+  const LoadingScreen({
+    super.key,
+    required this.loadContent,
+    required this.loadSaves,
+    required this.next,
+    this.extraFonts = const [],
+    this.contentLines = const {},
+  });
+
+  /// Boot step 4: the game's content (questions, rooms...).
+  final Future<void> Function() loadContent;
+
+  /// Boot step 5: the player's saved progress.
+  final Future<void> Function() loadSaves;
+
+  /// The game's first screen, opened after "press any key".
+  final Widget Function() next;
+
+  /// Extra text styles whose fonts should be downloaded during boot.
+  final List<TextStyle> extraFonts;
+
+  /// Wording for boot step 4 by theme id, e.g. {'neon': 'INDEXING ROOMS'}.
+  /// Themes not listed use their own line.
+  final Map<String, String> contentLines;
 
   @override
   State<LoadingScreen> createState() => _LoadingScreenState();
@@ -63,18 +82,17 @@ class _LoadingScreenState extends State<LoadingScreen>
   }
 
   Future<void> _boot() async {
-    final labels = ThemeController.current.value.bootLines;
+    final theme = ThemeController.current.value;
+    final labels = [...theme.bootLines];
+    final content = widget.contentLines[theme.id];
+    if (content != null) labels[3] = content;
     final tasks = <Future<void> Function()>[
       () async {},
       AudioService.instance.init,
       () => GoogleFonts.pendingFonts(
-          [for (final theme in GameThemes.all) ...theme.fonts, CodeBlock.style(14, Colors.white)]),
-      QuestionBank.instance.load,
-      () async {
-        await ProgressStore.instance.load();
-        await RoomBank.instance.load();
-        await BreachStore.instance.load();
-      },
+          [for (final theme in GameThemes.all) ...theme.fonts, ...widget.extraFonts]),
+      widget.loadContent,
+      widget.loadSaves,
       () async {},
     ];
 
@@ -111,7 +129,7 @@ class _LoadingScreenState extends State<LoadingScreen>
     await Future<void>.delayed(const Duration(milliseconds: 650));
     if (!mounted) return;
     Navigator.of(context)
-        .pushReplacement(GlitchRoute<void>(const HubScreen()));
+        .pushReplacement(GlitchRoute<void>(widget.next()));
   }
 
   @override
@@ -207,7 +225,8 @@ class _LoadingScreenState extends State<LoadingScreen>
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(t.bootHeader, style: t.mono(size: 13, color: t.secondary)),
+          Text(t.bootHeader.replaceAll('{version}', ForgeBrand.version),
+              style: t.mono(size: 13, color: t.secondary)),
           const SizedBox(height: 16),
           SizedBox(
             height: 6 * 26.0,
@@ -302,10 +321,10 @@ class _LoadingScreenState extends State<LoadingScreen>
       key: const ValueKey('title'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        GlitchText(AppInfo.title, style: t.display(size: 72, spacing: 10)),
+        GlitchText(ForgeBrand.title, style: t.display(size: 72, spacing: 10)),
         const SizedBox(height: 10),
         Text(
-          AppInfo.subtitle,
+          ForgeBrand.subtitle,
           style: t.mono(size: 20, color: t.subtitleColor).copyWith(
               letterSpacing: 8, shadows: t.glow(t.subtitleColor)),
         ).animate().fadeIn(delay: 300.ms, duration: 500.ms),

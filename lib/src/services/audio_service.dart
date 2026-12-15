@@ -15,8 +15,8 @@ class AudioService {
   AudioService._();
   static final AudioService instance = AudioService._();
 
-  /// Music tracks by name (one per theme). Drop your own files in
-  /// assets/audio/ and update these.
+  /// Music tracks by name (one per theme). Drop your own files in this
+  /// package's assets/audio/ and update these.
   static const Map<String, String> musicTracks = {
     'neon': 'audio/menu_theme.wav',
     'terminal': 'audio/terminal_theme.wav',
@@ -48,6 +48,9 @@ class AudioService {
   Future<void> init() async {
     if (_initialized) return;
     _initialized = true;
+    // The sound files are bundled with this package, so the app sees them
+    // at packages/forge_ui/assets/audio/... rather than assets/audio/...
+    AudioCache.instance = AudioCache(prefix: 'packages/forge_ui/assets/');
     try {
       final prefs = await SharedPreferences.getInstance();
       musicVolume.value = prefs.getDouble('musicVolume') ?? 0.6;

@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../quiz/scoring.dart';
 import '../services/audio_service.dart';
 import '../themes/game_theme.dart';
 import 'game_button.dart';
@@ -534,3 +533,6 @@ Future<T?> showGameDialog<T>(
     ),
   );
 }
+
+/// A, B, C ... for choice index 0, 1, 2 ...
+String letter(int i) => String.fromCharCode(65 + i);
