@@ -18,8 +18,6 @@ class AudioService {
   /// Music tracks by name (one per theme). Drop your own files in this
   /// package's assets/audio/ and update these.
   static const Map<String, String> musicTracks = {
-    'neon': 'audio/menu_theme.wav',
-    'terminal': 'audio/terminal_theme.wav',
     'forest': 'audio/forest_theme.wav',
   };
 

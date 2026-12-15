@@ -65,19 +65,22 @@ class _SettingsPanel extends StatelessWidget {
                 Text('SETTINGS',
                     style: t.display(size: 28, shadows: t.glow(t.primary))),
                 const SizedBox(height: 26),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('THEME', style: t.mono(size: 16, color: t.text)),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    for (final theme in GameThemes.all)
-                      _ThemeCard(theme: theme, selected: theme.id == t.id),
-                  ],
-                ),
-                const SizedBox(height: 26),
+                // Only worth showing when there's more than one theme to pick.
+                if (GameThemes.all.length > 1) ...[
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('THEME', style: t.mono(size: 16, color: t.text)),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      for (final theme in GameThemes.all)
+                        _ThemeCard(theme: theme, selected: theme.id == t.id),
+                    ],
+                  ),
+                  const SizedBox(height: 26),
+                ],
                 _VolumeRow(
                   label: 'MUSIC',
                   value: audio.musicVolume,

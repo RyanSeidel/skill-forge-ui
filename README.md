@@ -3,7 +3,7 @@
 The shared look and feel of the Skill Forge games
 ([Security+](../skill-forge-security-plus) and [Breach Run](../skill-forge-breach-run)):
 
-- 3 themes (Neon, Terminal, Forest) with animated backgrounds and music
+- the Forest theme: pixel-art animated background, music and fonts
 - buttons, panels, choice tiles, transitions, glitch text
 - sound effects and music with fades, plus the settings dialog
 - the boot/loading screen

@@ -47,7 +47,7 @@ class LoadingScreen extends StatefulWidget {
   /// Extra text styles whose fonts should be downloaded during boot.
   final List<TextStyle> extraFonts;
 
-  /// Wording for boot step 4 by theme id, e.g. {'neon': 'INDEXING ROOMS'}.
+  /// Wording for boot step 4 by theme id, e.g. {'forest': 'Mapping the caves'}.
   /// Themes not listed use their own line.
   final Map<String, String> contentLines;
 
