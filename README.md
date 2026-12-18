@@ -6,6 +6,7 @@ The shared look and feel of the Skill Forge games
 - the Forest theme: pixel-art animated background, music and fonts
 - buttons, panels, choice tiles, transitions, glitch text
 - sound effects and music with fades, plus the settings dialog
+- `SoundButton`: a music on/off button; `ForgeApp(soundButton: true)` floats it in the top-right of every screen
 - the boot/loading screen
 
 A game uses it by adding it to its `pubspec.yaml`:

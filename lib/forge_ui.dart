@@ -19,6 +19,7 @@ export 'src/widgets/backgrounds/scene.dart';
 export 'src/widgets/game_button.dart';
 export 'src/widgets/glitch_text.dart';
 export 'src/widgets/music_toggle.dart';
+export 'src/widgets/sound_button.dart';
 export 'src/widgets/overlays.dart';
 export 'src/widgets/parallax.dart';
 export 'src/widgets/quiz_ui.dart';
